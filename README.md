@@ -70,11 +70,13 @@ flowchart TD
 ## Repository Structure
 
 ```text
-├── docs/                                    # Wiring schematics (KiCad 9.0) and documentation notes
-├── Images/                                  # Tera Term COM port setup and live telemetry screenshots
+├── docs/                                    # Captured telemetry logs and project documentation
+│   └── TM4C123G_Telemetry_20261225_080005.csv # Sample exported CSV core temperature session log
+├── Images/                                  # Setup, hardware bring-up, and desktop plotter screenshots
 │   ├── Baud rate.png                        # Tera Term 115,200 baud (8-N-1) serial port settings
-│   ├── Stellaris Virtual Serial COM Port.png # Selecting the LaunchPad Virtual COM port
 │   ├── LED.jpg                              # v0.1 hardware bring-up: 1 Hz Green LED (PF3) heartbeat
+│   ├── Stellaris Virtual Serial COM Port.png # Selecting the LaunchPad Virtual COM port
+│   ├── Telemetry Plotter.png                # v1.0 Windows Forms real-time temperature plotter UI
 │   ├── Timer0A ADC Core Temp.png            # v0.3 live Timer0A + ADC0 internal core temperature output
 │   ├── TM4C123G Telemetry Deck.png          # Live 80 MHz UART0 heartbeat and RX echo output
 │   └── UART.jpg                             # v0.2 hardware verification: Blue LED (PF2) toggled via RX
@@ -89,7 +91,11 @@ flowchart TD
 │   ├── system_clock.cpp                     # 16 MHz crystal + 400 MHz PLL (/5 = 80 MHz) driver
 │   ├── adc_sampler.cpp                      # Timer0A periodic trigger + ADC0 SS3 (16x avg) driver
 │   └── uart_stream.cpp                      # Bare-metal UART0 FIFO driver and integer/hex formatters
-├── tools/                                   # Optional PC serial monitor & CSV logger script
+├── tools/                                   # Host PC companion applications
+│   └── TelemetryPlotter/                    # .NET 8 Windows Forms live plotter & CSV exporter
+│       ├── MainForm.cs                      # Serial parser, GDI+ strip-chart renderer, and CSV export
+│       ├── Program.cs                       # WinForms application entry point
+│       └── TelemetryPlotter.csproj          # .NET 8 Windows Forms project configuration
 ├── Makefile                                 # ARM GCC build script (arm-none-eabi-gcc)
 ├── tm4c123gh6pm.ld                          # GNU linker script (256 KB Flash, 32 KB SRAM)
 ├── LICENSE                                  # MIT License
@@ -152,14 +158,22 @@ Uses 32-bit periodic `Timer0A` (1 Hz) to hardware-trigger `ADC0` Sample Sequence
 
 ![Timer0A ADC0 Internal Core Temperature Output](<Images/Timer0A ADC Core Temp.png>)
 
+### 4. `v1.0` — Windows Desktop Telemetry Plotter & CSV Exporter (`.NET 8 WinForms`)
+Connects directly to the LaunchPad's **Stellaris Virtual Serial Port** at 115,200 baud, plots live °C / °F core temperature curves via hardware-accelerated GDI+, provides remote Blue LED (`'b'`) control, and exports timestamped sessions to CSV (see [sample CSV log](docs/TM4C123G_Telemetry_20261225_080005.csv)):
+
+```bash
+dotnet run --project tools/TelemetryPlotter
+```
+
+![TM4C123G Windows Desktop Telemetry Plotter](<Images/Telemetry Plotter.png>)
+
 ---
 
 ## Roadmap
 - [x] `v0.1` — Bare-metal 80 MHz PLL clock, Cortex-M4F startup vector table, and 1 Hz Green LED (`PF3`) heartbeat test
 - [x] `v0.2` — 115,200-baud `UART0` two-way serial stream and Blue LED (`PF2`) RX toggle test over ICDI Virtual COM
 - [x] `v0.3` — Hardware-triggered `Timer0A` + `ADC0` internal core temperature sensor sampler
-- [ ] `v1.0` — Windows desktop telemetry plotter & CSV exporter
-
+- [x] `v1.0` — Windows desktop telemetry plotter & CSV exporter
 ---
 
 ## Credits & Acknowledgments
