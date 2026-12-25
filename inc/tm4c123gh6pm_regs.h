@@ -46,10 +46,6 @@
 #define GPIO_PORTA_AMSEL REG32(0x40004528U) // Port A Analog Mode Select
 #define GPIO_PORTA_PCTL  REG32(0x4000452CU) // Port A Port Control (mux peripheral signals)
 
-// GPIO Port B (APB Base 0x40005000) — 1602A 4-Bit Parallel LCD (PB0..PB5)
-#define GPIO_PORTB_DATA  REG32(0x400053FCU) // Port B Data Register (all 8 pins unmasked)
-#define GPIO_PORTB_DIR   REG32(0x40005400U) // Port B Data Direction
-#define GPIO_PORTB_DEN   REG32(0x4000551CU) // Port B Digital Enable
 
 // GPIO Port F (APB Base 0x40025000) — RGB LEDs (PF1..PF3) & Switches (PF4, PF0)
 #define GPIO_PORTF_DATA  REG32(0x400253FCU) // Port F Data Register (all 8 pins unmasked)
