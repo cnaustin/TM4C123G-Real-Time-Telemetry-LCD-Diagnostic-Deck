@@ -83,12 +83,12 @@ flowchart TD
 ```text
 ├── inc/                         # Hardware abstraction and register headers
 │   ├── system_clock.h           # 80 MHz PLL clock and SysTick delay declarations
-│   ├── tm4c123gh6pm_regs.h      # Bare-metal memory-mapped register definitions
+│   └── uart_stream.h            # 115,200-baud UART0 serial telemetry API
 │   └── uart_stream.h            # 115,200-baud UART0 serial telemetry API
 ├── src/                         # Bare-metal C++ implementation and startup vector table
 │   ├── main.cpp                 # Main telemetry superloop, LED heartbeat, and RX command handler
 │   ├── startup_tm4c123g.cpp     # Cortex-M4F vector table, FPU setup, and Reset_Handler
-│   ├── system_clock.cpp         # 16 MHz crystal + 400 MHz PLL (/5 = 80 MHz) driver
+│   └── uart_stream.cpp          # Bare-metal UART0 FIFO driver and formatters
 │   └── uart_stream.cpp          # Bare-metal UART0 FIFO driver and integer/hex formatters
 ```
 
