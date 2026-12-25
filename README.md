@@ -54,8 +54,8 @@ flowchart TD
 * **Deterministic Hardware Sampling:** Uses `Timer0A` to trigger 12-bit `ADC0` conversions at a rock-solid 100 Hz without CPU polling overhead.
 * **Custom CGRAM LCD Bar Graphs:** Drives a standard HD44780-compatible 1602A LCD in 4-bit mode with custom character glyphs for live horizontal bar meters.
 * **Multi-Page Local UI:** Press **SW1 (`PF4`)** or **SW2 (`PF0`)** on the LaunchPad to cycle between live sensor values, min/max peak hold, and raw hex register diagnostics.
-* **Zero-Jitter Serial Streaming:** Streams non-blocking telemetry frames over `UART0` (`115200 8-N-1`) for real-time logging or visualization on a PC.
-* **100% Bare-Metal:** No bloated middleware—written directly against TI TivaWare / CMSIS register definitions for full transparency and easy porting.
+* **Zero-Jitter Serial Streaming (`uart_stream.h` / `uart_stream.cpp`):** Implements a bare-metal `UART0` driver (`115200 8-N-1`) over the LaunchPad's onboard ICDI Virtual COM Port (`PA0`/`PA1`) with hardware 16-byte TX/RX FIFOs, non-blocking RX command polling (e.g., pressing `b` to toggle the Blue LED), and lightweight integer/hex formatters without `stdio` `printf` bloat.
+* **100% Bare-Metal:** No bloated middleware—written directly against TM4C123GH6PM datasheet register addresses for full transparency and easy porting.
 
 ---
 
@@ -81,15 +81,22 @@ flowchart TD
 ## Repository Structure
 
 ```text
+├── docs/                        # Wiring schematics (KiCad 9.0) and documentation notes
+├── Images/                      # Tera Term COM port setup and live telemetry screenshots
 ├── inc/                         # Hardware abstraction and register headers
 │   ├── system_clock.h           # 80 MHz PLL clock and SysTick delay declarations
-│   └── uart_stream.h            # 115,200-baud UART0 serial telemetry API
-│   └── uart_stream.h            # 115,200-baud UART0 serial telemetry API
+│   ├── tm4c123gh6pm_regs.h      # Bare-metal memory-mapped register definitions
+│   └── uart_stream.h            # 115,200-baud UART0 serial telemetry & RX command API
 ├── src/                         # Bare-metal C++ implementation and startup vector table
-│   ├── main.cpp                 # Main telemetry superloop, LED heartbeat, and RX command handler
+│   ├── main.cpp                 # Main telemetry superloop, LED heartbeat, and RX handler
 │   ├── startup_tm4c123g.cpp     # Cortex-M4F vector table, FPU setup, and Reset_Handler
-│   └── uart_stream.cpp          # Bare-metal UART0 FIFO driver and formatters
+│   ├── system_clock.cpp         # 16 MHz crystal + 400 MHz PLL (/5 = 80 MHz) driver
 │   └── uart_stream.cpp          # Bare-metal UART0 FIFO driver and integer/hex formatters
+├── tools/                       # Optional PC serial monitor & CSV logger script
+├── Makefile                     # ARM GCC build script (arm-none-eabi-gcc)
+├── tm4c123gh6pm.ld              # GNU linker script (256 KB Flash, 32 KB SRAM)
+├── LICENSE                      # MIT License
+└── README.md
 ```
 
 ---
@@ -98,7 +105,7 @@ flowchart TD
 
 ### 1. Prerequisites
 * **Toolchain:** `arm-none-eabi-gcc` (or TI Code Composer Studio)
-* **Flasher:** [LM Flash Programmer](https://https://ti.com) or `lm4tools` (`lm4flash`)
+* **Flasher:** [OpenOCD](https://openocd.org) or [LM Flash Programmer](https://https://ti.com)
 
 ### 2. Build & Flash
 ```bash
@@ -110,21 +117,31 @@ cd TM4C123G-Real-Time-Telemetry-LCD-Diagnostic-Deck
 make all
 
 # Flash to TM4C123G LaunchPad over ICDI USB
-lm4flash build/telemetry_deck.bin
+make flash
 ```
 
-### 3. View Serial Output
-Open any serial terminal (e.g., Tera Term) on the LaunchPad's **Stellaris Virtual Serial Port** at **115,200 baud (8-N-1)**:
-```text
-$TEL,1042,27.4C,1.65V,PEAK:28.1C*4A
-```
+### 3. View Serial Output (Tera Term Setup)
+
+The `uart_stream.h` and `uart_stream.cpp` modules configure `UART0` (`PA0`/`PA1`) at **115,200 baud (8-N-1)** over the LaunchPad's onboard ICDI USB bridge, streaming periodic heartbeat frames and listening for single-character PC commands (such as pressing `b` to toggle the onboard Blue LED on `PF2`).
+
+1. **Select the Stellaris Virtual Serial Port:** Open Tera Term, choose **Serial**, and select **Stellaris Virtual Serial Port (COMx)** from the port list:
+
+   ![Stellaris Virtual Serial COM Port Selection](<Images/Stellaris Virtual Serial COM Port.png>)
+
+2. **Set the Baud Rate to 115,200 (8-N-1):** Open **Setup → Serial port...**, set **Speed** to `115200` (8 bit data, none parity, 1 stop bit, no flow control), and click **New setting**:
+
+   ![Tera Term 115200 Baud Rate Configuration](<Images/Baud rate.png>)
+
+3. **Press RESET on the LaunchPad:** Press the physical **RESET** button on the board to view the startup banner and live streaming telemetry ticks:
+
+   ![TM4C123G Telemetry Deck Live Serial Output](<Images/TM4C123G Telemetry Deck.png>)
 
 ---
 
 ## Roadmap
-- [x] `v1.0` — 4-bit 1602A LCD driver, internal die temperature ADC, and 115.2k UART stream
-- [ ] `v1.1` — Custom CGRAM bar-graph renderer and push-button screen paging
-- [ ] `v1.2` — I2C (`I2C1` on `PA6`/`PA7`) plug-and-play support for BMP280/MPU6050 sensors
+- [x] `v1.0` — Bare-metal 80 MHz PLL clock, Cortex-M4F startup vector table, and 115.2k `UART0` telemetry stream
+- [ ] `v1.1` — Hardware-triggered `Timer0A` + `ADC0` internal core temperature sampler
+- [ ] `v1.2` — 4-bit 1602A LCD driver and custom CGRAM bar-graph renderer
 - [ ] `v2.0` — Windows desktop telemetry plotter & CSV exporter
 
 ---
@@ -132,11 +149,11 @@ $TEL,1042,27.4C,1.65V,PEAK:28.1C*4A
 ## Credits & Acknowledgments
 
 * **Author:** [Christina Austin](https://github.com/cnaustin) (`@cnaustin`)
-* **Silicon & Reference Manuals:** [Texas Instruments](https://https://ti.com) — *TM4C123GH6PM Microcontroller Datasheet* and TivaWare Peripheral Driver Library headers.
+* **Silicon & Reference Manuals:** [Texas Instruments](https://https://ti.com) — *TM4C123GH6PM Microcontroller Datasheet* and TivaWare Peripheral Driver Library reference.
 * **LCD Hardware Architecture:** Hitachi HD44780U / 1602A dot-matrix liquid crystal display controller specification.
 * **Open-Source Toolchain & Utilities:**
   * [Arm GNU Toolchain (`arm-none-eabi-gcc`)](https://https://arm.com) for bare-metal Cortex-M4F compilation.
-  * [`lm4tools` (`lm4flash`)](https://github.com/utzig/lm4tools) for open-source ICDI USB firmware flashing.
+  * [`lm4tools` (`lm4flash`)](https://github.com/utzig/lm4tools) and OpenOCD for ICDI USB firmware flashing and debugging.
   * [KiCad EDA](https://www.kicad.org) for schematic capture and hardware documentation.
 
 ---
