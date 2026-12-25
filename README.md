@@ -142,11 +142,11 @@ The `uart_stream.h` and `uart_stream.cpp` modules configure `UART0` (`PA0`/`PA1`
 ---
 
 ## Roadmap
-- [x] `v1.0` — Bare-metal 80 MHz PLL clock, Cortex-M4F startup vector table, RGB LED heartbeat, and 115.2k `UART0` two-way serial stream
-- [ ] `v1.1` — Hardware-triggered `Timer0A` + `ADC0` internal die temperature and analog voltage sampler
-- [ ] `v1.2` — 4-bit 1602A 16x2 LCD driver and custom CGRAM horizontal bar-graph display
-- [ ] `v1.3` — On-board `SW1`/`SW2` (`PF4`/`PF0`) multi-page diagnostic UI and peak-hold telemetry
-- [ ] `v2.0` — Windows desktop telemetry plotter & CSV exporter
+- [x] `v0.1` — Bare-metal 80 MHz PLL clock, Cortex-M4F startup vector table, and 1 Hz Green LED (`PF3`) heartbeat test
+- [x] `v0.2` — 115,200-baud `UART0` two-way serial stream and Blue LED (`PF2`) RX toggle test over ICDI Virtual COM
+- [ ] `v0.3` — Hardware-triggered `Timer0A` + `ADC0` internal core temperature sensor sampler
+- [ ] `v0.4` — 4-bit 1602A 16x2 LCD driver and custom CGRAM horizontal bar-graph display
+- [ ] `v1.0` — Windows desktop telemetry plotter & CSV exporter
 
 ---
 
