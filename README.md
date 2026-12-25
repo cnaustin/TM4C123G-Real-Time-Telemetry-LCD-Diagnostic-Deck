@@ -13,35 +13,36 @@ A deterministic, bare-metal embedded telemetry hub built on the **Texas Instrume
 
 ```mermaid
 flowchart TD
-    subgraph Sensors ["1. Analog & Environmental Inputs"]
+    subgraph Sensors ["1. Internal Thermal & Analog Inputs"]
         direction LR
-        INT_TEMP["<b>Internal Core Temp Sensor</b><br/>ADC0 Sequencer 3"]
-        EXT_AIN["<b>External Analog Sensors</b><br/>PE3 (AIN0) & PE2 (AIN1)"]
+        INT_TEMP["<b>Internal Core Temp Sensor</b><br/>ADC0 Sequencer 3 (TS0)"]
+        EXT_AIN["<b>Optional External Analog</b><br/>PE3 (AIN0) & PE2 (AIN1)"]
     end
 
     subgraph MCU ["2. TM4C123GH6PM MCU (ARM Cortex-M4F @ 80 MHz)"]
         direction TB
-        TIMER["<b>Timer0A Periodic Trigger</b><br/>100 Hz Deterministic Tick"]
+        TIMER["<b>Timer0A Periodic Trigger</b><br/>32-Bit Deterministic Tick (1 Hz)"]
         ADC["<b>12-Bit ADC0</b><br/>16x Hardware Oversampling"]
-        RING["<b>Lock-Free Ring Buffer</b><br/>SRAM Telemetry Queue"]
-        CLI["<b>On-Board RGB LED UI</b><br/>PF2 Blue (RX), PF3 Green (Sample)"]
-        LCD_DRV["<b>4-Bit Parallel LCD Driver</b><br/>SysTick Microsecond Delays"]
+        FPU["<b>Cortex-M4F Hardware FPU</b><br/>Live °C / °F & Peak Calculation"]
         UART["<b>UART0 TX/RX Engine</b><br/>115,200 Baud / ICDI Bridge"]
+        LED["<b>On-Board RGB LED UI</b><br/>PF2 Blue (RX), PF3 Green (Sample)"]
 
         TIMER -->|"Hardware Trigger"| ADC
-        ADC -->|"Conversion ISR"| RING
-        RING --> LCD_DRV
-        RING --> UART
-        CLI -->|"Switch Page"| LCD_DRV
+        ADC -->|"Conversion Complete"| FPU
+        FPU --> UART
+        FPU -->|"Pulse Heartbeat"| LED
+        UART -->|"RX Command ('b')"| LED
     end
 
-    subgraph Outputs ["3. Local & Host Displays"]
+    subgraph Outputs ["3. Host PC & On-Board Status"]
         direction LR
-        PC["<b>Host PC Serial / WinForms App</b><br/>Live Plotting & CSV Export"]
+        RGB["<b>On-Board RGB LEDs</b><br/>PF2 (Blue) & PF3 (Green)"]
+        PC["<b>Host PC Applications</b><br/>Tera Term & .NET 8 WinForms Plotter"]
     end
 
     INT_TEMP --> ADC
     EXT_AIN --> ADC
+    LED --> RGB
     UART -->|"USB Virtual COM"| PC
 ```
 
