@@ -1,4 +1,4 @@
-# TM4C123G Real-Time Telemetry & Diagnostic Deck
+﻿# TM4C123G Real-Time Telemetry & Diagnostic Deck
 
 [![Platform](https://img.shields.io/badge/Platform-TI%20TM4C123GXL-red)](#hardware-pinout--wiring)
 [![Core](https://img.shields.io/badge/Core-ARM%20Cortex--M4F%20%40%2080MHz-blue)](#architecture-overview)
@@ -71,36 +71,36 @@ flowchart TD
 ## Repository Structure
 
 ```text
-├── docs/                                    # Captured telemetry logs and project documentation
-│   └── TM4C123G_Telemetry_20261225_080005.csv # Sample exported CSV core temperature session log
-├── Images/                                  # Setup, hardware bring-up, and desktop plotter screenshots
-│   ├── Baud rate.png                        # Tera Term 115,200 baud (8-N-1) serial port settings
-│   ├── LED.jpg                              # v0.1 hardware bring-up: 1 Hz Green LED (PF3) heartbeat
-│   ├── Stellaris Virtual Serial COM Port.png # Selecting the LaunchPad Virtual COM port
-│   ├── Telemetry Plotter.png                # v1.0 Windows Forms real-time temperature plotter UI
-│   ├── Timer0A ADC Core Temp.png            # v0.3 live Timer0A + ADC0 internal core temperature output
-│   ├── TM4C123G Telemetry Deck.png          # Live 80 MHz UART0 heartbeat and RX echo output
-│   └── UART.jpg                             # v0.2 hardware verification: Blue LED (PF2) toggled via RX
-├── inc/                                     # Hardware abstraction and register headers
-│   ├── system_clock.h                       # 80 MHz PLL clock and SysTick delay declarations
-│   ├── tm4c123gh6pm_regs.h                  # Bare-metal memory-mapped register definitions
-│   ├── adc_sampler.h                        # Hardware-triggered Timer0A + ADC0 core temperature API
-│   └── uart_stream.h                        # 115,200-baud UART0 serial telemetry & RX command API
-├── src/                                     # Bare-metal C++ implementation and startup vector table
-│   ├── main.cpp                             # Main telemetry superloop, LED heartbeat, and RX handler
-│   ├── startup_tm4c123g.cpp                 # Cortex-M4F vector table, FPU setup, and Reset_Handler
-│   ├── system_clock.cpp                     # 16 MHz crystal + 400 MHz PLL (/5 = 80 MHz) driver
-│   ├── adc_sampler.cpp                      # Timer0A periodic trigger + ADC0 SS3 (16x avg) driver
-│   └── uart_stream.cpp                      # Bare-metal UART0 FIFO driver and integer/hex formatters
-├── tools/                                   # Host PC companion applications
-│   └── TelemetryPlotter/                    # .NET 8 Windows Forms live plotter & CSV exporter
-│       ├── MainForm.cs                      # Serial parser, GDI+ strip-chart renderer, and CSV export
-│       ├── Program.cs                       # WinForms application entry point
-│       └── TelemetryPlotter.csproj          # .NET 8 Windows Forms project configuration
-├── Makefile                                 # ARM GCC build script (arm-none-eabi-gcc)
-├── tm4c123gh6pm.ld                          # GNU linker script (256 KB Flash, 32 KB SRAM)
-├── LICENSE                                  # MIT License
-└── README.md
+|-- docs/                                    # Captured telemetry logs and project documentation
+|   +-- TM4C123G_Telemetry_20261225_080005.csv # Sample exported CSV core temperature session log
+|-- Images/                                  # Setup, hardware bring-up, and desktop plotter screenshots
+|   |-- Baud rate.png                        # Tera Term 115,200 baud (8-N-1) serial port settings
+|   |-- LED.jpg                              # v0.1 hardware bring-up: 1 Hz Green LED (PF3) heartbeat
+|   |-- Stellaris Virtual Serial COM Port.png # Selecting the LaunchPad Virtual COM port
+|   |-- Telemetry Plotter.png                # v1.0 Windows Forms real-time temperature plotter UI
+|   |-- Timer0A ADC Core Temp.png            # v0.3 live Timer0A + ADC0 internal core temperature output
+|   |-- TM4C123G Telemetry Deck.png          # Live 80 MHz UART0 heartbeat and RX echo output
+|   +-- UART.jpg                             # v0.2 hardware verification: Blue LED (PF2) toggled via RX
+|-- inc/                                     # Hardware abstraction and register headers
+|   |-- system_clock.h                       # 80 MHz PLL clock and SysTick delay declarations
+|   |-- tm4c123gh6pm_regs.h                  # Bare-metal memory-mapped register definitions
+|   |-- adc_sampler.h                        # Hardware-triggered Timer0A + ADC0 core temperature API
+|   +-- uart_stream.h                        # 115,200-baud UART0 serial telemetry & RX command API
+|-- src/                                     # Bare-metal C++ implementation and startup vector table
+|   |-- main.cpp                             # Main telemetry superloop, LED heartbeat, and RX handler
+|   |-- startup_tm4c123g.cpp                 # Cortex-M4F vector table, FPU setup, and Reset_Handler
+|   |-- system_clock.cpp                     # 16 MHz crystal + 400 MHz PLL (/5 = 80 MHz) driver
+|   |-- adc_sampler.cpp                      # Timer0A periodic trigger + ADC0 SS3 (16x avg) driver
+|   +-- uart_stream.cpp                      # Bare-metal UART0 FIFO driver and integer/hex formatters
+|-- tools/                                   # Host PC companion applications
+|   +-- TelemetryPlotter/                    # .NET 8 Windows Forms live plotter & CSV exporter
+|       |-- MainForm.cs                      # Serial parser, GDI+ strip-chart renderer, and CSV export
+|       |-- Program.cs                       # WinForms application entry point
+|       +-- TelemetryPlotter.csproj          # .NET 8 Windows Forms project configuration
+|-- Makefile                                 # ARM GCC build script (arm-none-eabi-gcc)
+|-- tm4c123gh6pm.ld                          # GNU linker script (256 KB Flash, 32 KB SRAM)
+|-- LICENSE                                  # MIT License
++-- README.md
 ```
 
 ---
