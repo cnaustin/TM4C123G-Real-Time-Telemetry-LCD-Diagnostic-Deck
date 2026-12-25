@@ -85,7 +85,9 @@ flowchart TD
 ├── Images/                      # Tera Term COM port setup and live telemetry screenshots
 │   ├── Baud rate.png            # Tera Term 115,200 baud (8-N-1) serial port settings
 │   ├── Stellaris Virtual Serial COM Port.png # Selecting the LaunchPad Virtual COM port
-│   └── TM4C123G Telemetry Deck.png # Live 80 MHz UART0 heartbeat and RX echo output
+│   ├── LED.jpg                  # v0.1 hardware bring-up: 1 Hz Green LED (PF3) heartbeat on TM4C123GXL
+│   ├── TM4C123G Telemetry Deck.png # Live 80 MHz UART0 heartbeat and RX echo output
+│   └── UART.jpg                 # v0.2 hardware verification: Blue LED (PF2) toggled via UART0 RX
 ├── inc/                         # Hardware abstraction and register headers
 │   ├── system_clock.h           # 80 MHz PLL clock and SysTick delay declarations
 │   ├── tm4c123gh6pm_regs.h      # Bare-metal memory-mapped register definitions
@@ -138,6 +140,20 @@ The `uart_stream.h` and `uart_stream.cpp` modules configure `UART0` (`PA0`/`PA1`
 3. **Press RESET on the LaunchPad:** Press the physical **RESET** button on the board to view the startup banner and live streaming telemetry ticks:
 
    ![TM4C123G Telemetry Deck Live Serial Output](<Images/TM4C123G Telemetry Deck.png>)
+
+---
+
+## Hardware Bring-Up & Verification
+
+### 1. `v0.1` — 80 MHz PLL Clock & Green LED (`PF3`) Heartbeat
+Verifies the bare-metal Cortex-M4F startup vector table, hardware FPU initialization, and 80 MHz PLL clock lock by toggling the onboard Green LED (`PF3`) at 1 Hz (500 ms ON, 500 ms OFF):
+
+![TM4C123GXL Green LED Heartbeat](Images/LED.jpg)
+
+### 2. `v0.2` — `UART0` Two-Way Serial & Blue LED (`PF2`) RX Toggle
+Verifies 115,200-baud `UART0` transmit/receive over the onboard ICDI Virtual COM Port by streaming live heartbeat ticks to Tera Term and toggling the onboard Blue LED (`PF2`) upon receiving `'b'`:
+
+![TM4C123GXL UART0 Blue LED Toggle](Images/UART.jpg)
 
 ---
 
