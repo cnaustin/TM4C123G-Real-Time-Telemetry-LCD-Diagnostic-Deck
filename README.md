@@ -83,6 +83,9 @@ flowchart TD
 ```text
 ├── docs/                        # Wiring schematics (KiCad 9.0) and documentation notes
 ├── Images/                      # Tera Term COM port setup and live telemetry screenshots
+│   ├── Baud rate.png            # Tera Term 115,200 baud (8-N-1) serial port settings
+│   ├── Stellaris Virtual Serial COM Port.png # Selecting the LaunchPad Virtual COM port
+│   └── TM4C123G Telemetry Deck.png # Live 80 MHz UART0 heartbeat and RX echo output
 ├── inc/                         # Hardware abstraction and register headers
 │   ├── system_clock.h           # 80 MHz PLL clock and SysTick delay declarations
 │   ├── tm4c123gh6pm_regs.h      # Bare-metal memory-mapped register definitions
@@ -139,9 +142,10 @@ The `uart_stream.h` and `uart_stream.cpp` modules configure `UART0` (`PA0`/`PA1`
 ---
 
 ## Roadmap
-- [x] `v1.0` — Bare-metal 80 MHz PLL clock, Cortex-M4F startup vector table, and 115.2k `UART0` telemetry stream
-- [ ] `v1.1` — Hardware-triggered `Timer0A` + `ADC0` internal core temperature sampler
-- [ ] `v1.2` — 4-bit 1602A LCD driver and custom CGRAM bar-graph renderer
+- [x] `v1.0` — Bare-metal 80 MHz PLL clock, Cortex-M4F startup vector table, RGB LED heartbeat, and 115.2k `UART0` two-way serial stream
+- [ ] `v1.1` — Hardware-triggered `Timer0A` + `ADC0` internal die temperature and analog voltage sampler
+- [ ] `v1.2` — 4-bit 1602A 16x2 LCD driver and custom CGRAM horizontal bar-graph display
+- [ ] `v1.3` — On-board `SW1`/`SW2` (`PF4`/`PF0`) multi-page diagnostic UI and peak-hold telemetry
 - [ ] `v2.0` — Windows desktop telemetry plotter & CSV exporter
 
 ---
