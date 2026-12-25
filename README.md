@@ -12,33 +12,37 @@ A deterministic, bare-metal embedded telemetry hub built on the **Texas Instrume
 ## Architecture Overview
 
 ```mermaid
-flowchart LR
-    subgraph Sensors ["Analog and Environmental Inputs"]
-        INT_TEMP["Internal Core Temp Sensor<br/>(ADC0 Sequencer 3)"]
-        EXT_AIN["External Analog Sensors<br/>(PE3 / AIN0, PE2 / AIN1)"]
+flowchart TD
+    subgraph Sensors ["1. Analog & Environmental Inputs"]
+        direction LR
+        INT_TEMP["<b>Internal Core Temp Sensor</b><br/>ADC0 Sequencer 3"]
+        EXT_AIN["<b>External Analog Sensors</b><br/>PE3 (AIN0) & PE2 (AIN1)"]
     end
 
-    subgraph MCU ["TM4C123GPM (ARM Cortex-M4F @ 80 MHz)"]
-        TIMER["Timer0A Periodic Trigger<br/>(100 Hz Deterministic Tick)"]
-        ADC["12-Bit ADC0<br/>Hardware Averaging (16x)"]
-        RING["Lock-Free Ring Buffer<br/>(SRAM Telemetry Queue)"]
-        LCD_DRV["4-Bit Parallel LCD Driver<br/>(SysTick Microsecond Delays)"]
-        UART["UART0 TX/RX Engine<br/>(115,200 Baud / ICDI Bridge)"]
-        CLI["On-Board Button and RGB UI<br/>(PF4/PF0 Mode Switch, PF1-3 LEDs)"]
+    subgraph MCU ["2. TM4C123GH6PM MCU (ARM Cortex-M4F @ 80 MHz)"]
+        direction TB
+        TIMER["<b>Timer0A Periodic Trigger</b><br/>100 Hz Deterministic Tick"]
+        ADC["<b>12-Bit ADC0</b><br/>16x Hardware Oversampling"]
+        RING["<b>Lock-Free Ring Buffer</b><br/>SRAM Telemetry Queue"]
+        CLI["<b>On-Board Button & RGB UI</b><br/>PF4/PF0 Mode Switch, PF1-PF3 LEDs"]
+        LCD_DRV["<b>4-Bit Parallel LCD Driver</b><br/>SysTick Microsecond Delays"]
+        UART["<b>UART0 TX/RX Engine</b><br/>115,200 Baud / ICDI Bridge"]
+
+        TIMER -->|"Hardware Trigger"| ADC
+        ADC -->|"Conversion ISR"| RING
+        RING --> LCD_DRV
+        RING --> UART
+        CLI -->|"Switch Page"| LCD_DRV
     end
 
-    subgraph Outputs ["Local and Host Displays"]
-        LCD["1602A 16x2 Character LCD<br/>(Live Metrics + Custom CGRAM Bars)"]
-        PC["Host PC Serial / WinForms App<br/>(Live Plotting and CSV Export)"]
+    subgraph Outputs ["3. Local & Host Displays"]
+        direction LR
+        LCD["<b>1602A 16x2 Character LCD</b><br/>Live Metrics & Custom CGRAM Bars"]
+        PC["<b>Host PC Serial / WinForms App</b><br/>Live Plotting & CSV Export"]
     end
 
-    TIMER -->|"Hardware Trigger"| ADC
     INT_TEMP --> ADC
     EXT_AIN --> ADC
-    ADC -->|"Conversion ISR"| RING
-    RING --> LCD_DRV
-    RING --> UART
-    CLI -->|"Switch Display Page"| LCD_DRV
     LCD_DRV -->|"PB0..PB5"| LCD
     UART -->|"USB Virtual COM"| PC
 ```
@@ -70,7 +74,7 @@ flowchart LR
 | **PE3 (`AIN0`)** | 12-Bit ADC Input | External Analog Signal (0–3.3V) | Optional potentiometer or analog sensor |
 | **PA0 / PA1** | `UART0` RX / TX | On-Board ICDI USB Bridge | Appears as Virtual COM Port on Windows |
 
-> **Note on 3.3V Logic to 5V LCD:** When `RW` is tied permanently to `GND`, the 1602A LCD acts strictly as a receiver. Its TTL input high threshold ($V_{IH} \ge 2.0\text{V}$) safely registers 3.3V signals from the TM4C123G without level shifters.
+> **Note on 3.3V Logic to 5V LCD:** When `RW` is tied permanently to `GND`, the 1602A LCD acts strictly as a receiver. Its TTL input high threshold (`V_IH >= 2.0V`) safely registers 3.3V signals from the TM4C123G without level shifters.
 
 ---
 
@@ -126,12 +130,12 @@ $TEL,1042,27.4C,1.65V,PEAK:28.1C*4A
 ## Credits & Acknowledgments
 
 * **Author:** [Christina Austin](https://github.com/cnaustin) (`@cnaustin`)
-* **Silicon & Reference Manuals:** [Texas Instruments](https://ti.com) — *TM4C123GH6PM Microcontroller Datasheet* and TivaWare Peripheral Driver Library headers.
+* **Silicon & Reference Manuals:** [Texas Instruments](https://https://ti.com) — *TM4C123GH6PM Microcontroller Datasheet* and TivaWare Peripheral Driver Library headers.
 * **LCD Hardware Architecture:** Hitachi HD44780U / 1602A dot-matrix liquid crystal display controller specification.
 * **Open-Source Toolchain & Utilities:**
   * [Arm GNU Toolchain (`arm-none-eabi-gcc`)](https://https://arm.com) for bare-metal Cortex-M4F compilation.
   * [`lm4tools` (`lm4flash`)](https://github.com/utzig/lm4tools) for open-source ICDI USB firmware flashing.
-  * [KiCad EDA](https://kicad.org) for schematic capture and hardware documentation.
+  * [KiCad EDA](https://www.kicad.org) for schematic capture and hardware documentation.
 
 ---
 
