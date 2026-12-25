@@ -1,4 +1,4 @@
-﻿# TM4C123G Real-Time Telemetry & LCD Diagnostic Deck
+# TM4C123G Real-Time Telemetry & LCD Diagnostic Deck
 
 [![Platform](https://img.shields.io/badge/Platform-TI%20TM4C123GXL-red)](#hardware-pinout--wiring)
 [![Core](https://img.shields.io/badge/Core-ARM%20Cortex--M4F%20%40%2080MHz-blue)](#architecture-overview)
@@ -81,12 +81,18 @@ flowchart TD
 ## Repository Structure
 
 ```text
-├── docs/                  # Wiring schematics (KiCad 9.0) and capture screenshots
-├── inc/                   # Hardware abstraction headers (lcd_1602.h, adc_sampler.h, uart_stream.h)
-├── src/                   # Bare-metal C/C++ implementation and startup vector table
-├── tools/                 # Optional PC serial monitor & CSV logger script
-├── Makefile               # ARM GCC build script (arm-none-eabi-gcc)
-├── LICENSE                # MIT License
+├── docs/                        # Wiring schematics (KiCad 9.0) and capture screenshots
+├── inc/                         # Hardware abstraction and register headers
+│   ├── system_clock.h           # 80 MHz PLL clock and SysTick delay declarations
+│   └── tm4c123gh6pm_regs.h      # Bare-metal memory-mapped register definitions
+├── src/                         # Bare-metal C++ implementation and startup vector table
+│   ├── main.cpp                 # Main application loop and 1 Hz heartbeat
+│   ├── startup_tm4c123g.cpp     # Cortex-M4F vector table, FPU setup, and Reset_Handler
+│   └── system_clock.cpp         # 16 MHz crystal + 400 MHz PLL (/5 = 80 MHz) driver
+├── tools/                       # Optional PC serial monitor & CSV logger script
+├── Makefile                     # ARM GCC build script (arm-none-eabi-gcc)
+├── tm4c123gh6pm.ld              # GNU linker script (256 KB Flash, 32 KB SRAM)
+├── LICENSE                      # MIT License
 └── README.md
 ```
 
