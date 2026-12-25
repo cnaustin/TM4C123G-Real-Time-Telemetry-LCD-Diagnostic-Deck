@@ -24,7 +24,7 @@ flowchart TD
         TIMER["<b>Timer0A Periodic Trigger</b><br/>100 Hz Deterministic Tick"]
         ADC["<b>12-Bit ADC0</b><br/>16x Hardware Oversampling"]
         RING["<b>Lock-Free Ring Buffer</b><br/>SRAM Telemetry Queue"]
-        CLI["<b>On-Board Button & RGB UI</b><br/>PF4/PF0 Mode Switch, PF1-3 LEDs"]
+        CLI["<b>On-Board RGB LED UI</b><br/>PF2 Blue (RX), PF3 Green (Sample)"]
         LCD_DRV["<b>4-Bit Parallel LCD Driver</b><br/>SysTick Microsecond Delays"]
         UART["<b>UART0 TX/RX Engine</b><br/>115,200 Baud / ICDI Bridge"]
 
