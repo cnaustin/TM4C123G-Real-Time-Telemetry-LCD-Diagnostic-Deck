@@ -10,7 +10,6 @@
  * @revision_history
  *   - v1.0.0 (12/25/2026): Initial custom clock and SysTick delay declarations.
  */
-
 #pragma once
 #include <cstdint>
 

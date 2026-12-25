@@ -11,7 +11,6 @@
  *   - v1.0.0 (12/25/2026): Initial Cortex-M4F vector table at 0x00000000, hardware FPU
  *                          enable, .data/.bss SRAM initialization, and C++ constructor runner.
  */
-
 #include <cstdint>
 #include "tm4c123gh6pm_regs.h"
 

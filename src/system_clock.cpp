@@ -11,7 +11,6 @@
  *   - v1.0.0 (12/25/2026): Initial 80 MHz PLL setup and SysTick microsecond/millisecond delays.
  *   - v1.0.1 (12/25/2026): Cleared MOSCDIS (bit 0 in SYSCTL_RCC) to enable the 16 MHz external crystal.
  */
-
 #include "system_clock.h"
 #include "tm4c123gh6pm_regs.h"
 
