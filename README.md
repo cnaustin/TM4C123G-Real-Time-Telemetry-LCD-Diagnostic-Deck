@@ -86,16 +86,19 @@ flowchart TD
 │   ├── Baud rate.png            # Tera Term 115,200 baud (8-N-1) serial port settings
 │   ├── Stellaris Virtual Serial COM Port.png # Selecting the LaunchPad Virtual COM port
 │   ├── LED.jpg                  # v0.1 hardware bring-up: 1 Hz Green LED (PF3) heartbeat on TM4C123GXL
+│   ├── Timer0A ADC Core Temp.png  # v0.3 live Timer0A + ADC0 internal core temperature output
 │   ├── TM4C123G Telemetry Deck.png # Live 80 MHz UART0 heartbeat and RX echo output
 │   └── UART.jpg                 # v0.2 hardware verification: Blue LED (PF2) toggled via UART0 RX
 ├── inc/                         # Hardware abstraction and register headers
 │   ├── system_clock.h           # 80 MHz PLL clock and SysTick delay declarations
 │   ├── tm4c123gh6pm_regs.h      # Bare-metal memory-mapped register definitions
+│   ├── adc_sampler.h            # Hardware-triggered Timer0A + ADC0 core temperature API
 │   └── uart_stream.h            # 115,200-baud UART0 serial telemetry & RX command API
 ├── src/                         # Bare-metal C++ implementation and startup vector table
 │   ├── main.cpp                 # Main telemetry superloop, LED heartbeat, and RX handler
 │   ├── startup_tm4c123g.cpp     # Cortex-M4F vector table, FPU setup, and Reset_Handler
 │   ├── system_clock.cpp         # 16 MHz crystal + 400 MHz PLL (/5 = 80 MHz) driver
+│   ├── adc_sampler.cpp          # Timer0A periodic trigger + ADC0 SS3 (16x avg) temperature driver
 │   └── uart_stream.cpp          # Bare-metal UART0 FIFO driver and integer/hex formatters
 ├── tools/                       # Optional PC serial monitor & CSV logger script
 ├── Makefile                     # ARM GCC build script (arm-none-eabi-gcc)
@@ -155,12 +158,17 @@ Verifies 115,200-baud `UART0` transmit/receive over the onboard ICDI Virtual COM
 
 ![TM4C123GXL UART0 Blue LED Toggle](Images/UART.jpg)
 
+### 3. `v0.3` — Hardware-Triggered `Timer0A` + `ADC0` Internal Core Temperature Stream
+Uses 32-bit periodic `Timer0A` (1 Hz) to hardware-trigger `ADC0` Sample Sequencer 3 with 16x hardware oversampling (`ADC0_SAC = 0x4`), converting the 12-bit die temperature code to °C and °F via the Cortex-M4F hardware FPU and streaming live readings with peak tracking to Tera Term:
+
+![Timer0A ADC0 Internal Core Temperature Output](<Images/Timer0A ADC Core Temp.png>)
+
 ---
 
 ## Roadmap
 - [x] `v0.1` — Bare-metal 80 MHz PLL clock, Cortex-M4F startup vector table, and 1 Hz Green LED (`PF3`) heartbeat test
 - [x] `v0.2` — 115,200-baud `UART0` two-way serial stream and Blue LED (`PF2`) RX toggle test over ICDI Virtual COM
-- [ ] `v0.3` — Hardware-triggered `Timer0A` + `ADC0` internal core temperature sensor sampler
+- [x] `v0.3` — Hardware-triggered `Timer0A` + `ADC0` internal core temperature sensor sampler
 - [ ] `v0.4` — 4-bit 1602A 16x2 LCD driver and custom CGRAM horizontal bar-graph display
 - [ ] `v1.0` — Windows desktop telemetry plotter & CSV exporter
 

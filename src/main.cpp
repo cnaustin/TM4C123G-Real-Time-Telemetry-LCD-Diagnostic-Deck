@@ -1,87 +1,95 @@
 /**
  * @file    main.cpp
- * @brief   Bare-metal UART0 (115,200 baud) two-way serial telemetry test and 1 Hz
- *          RGB LED heartbeat for the TI TM4C123GH6PM LaunchPad.
+ * @brief   Bare-metal Timer0A + ADC0 internal core temperature telemetry stream
+ *          over 115,200-baud UART0 for the TI TM4C123GH6PM LaunchPad.
  *
  * @author  Christina Austin (@cnaustin)
  * @date    12/25/2026
- * @version 1.1.0
+ * @version 1.2.0
  *
  * @revision_history
- *   - v1.0.0 (12/25/2026): Initial bare-metal bring-up verifying 80 MHz PLL lock
- *                          and SysTick millisecond timing via PF3 (Green LED).
- *   - v1.1.0 (12/25/2026): Added UART0 115,200-baud telemetry heartbeat frames and
- *                          interactive RX echo / Blue LED (PF2) toggle test.
- *
- * @hardware
- *   - PA0 / PA1 : UART0 RX / TX routed through onboard ICDI Virtual COM Port
- *   - PF2       : Onboard Blue LED  (toggled remotely by sending 'b' over serial)
- *   - PF3       : Onboard Green LED (toggled every 500 ms for 1 Hz heartbeat)
+ *   - v1.0.0 (12/25/2026): Initial 80 MHz PLL bring-up and PF3 Green LED heartbeat.
+ *   - v1.1.0 (12/25/2026): Added 115,200-baud UART0 serial stream and 'b' Blue LED toggle.
+ *   - v1.2.0 (12/25/2026): Integrated hardware-triggered Timer0A + ADC0 internal die
+ *                          temperature telemetry (1 Hz sampling, °C/°F + raw 12-bit hex).
  */
-#include "tm4c123gh6pm_regs.h" // Memory-mapped register definitions for TM4C123GH6PM
-#include "system_clock.h"       // 80 MHz PLL clock setup and SysTick delay routines
-#include "uart_stream.h"        // 115,200-baud UART0 serial driver
 
-/**
- * @brief  Application entry point invoked by Reset_Handler.
- * @return int (never returns in bare-metal firmware)
- */
+#include "tm4c123gh6pm_regs.h" // Memory-mapped register definitions
+#include "system_clock.h"       // 80 MHz PLL initialization
+#include "uart_stream.h"        // 115,200-baud UART0 serial output & RX polling
+#include "adc_sampler.h"        // Hardware-triggered Timer0A + ADC0 temperature driver
+
+// Helper to print a floating-point temperature with 1 decimal place (e.g., 27.4) without printf
+static void Uart0_WriteTempTenths(float tempVal) {
+    int32_t tenths = static_cast<int32_t>(tempVal * 10.0f + (tempVal >= 0.0f ? 0.5f : -0.5f));
+    if (tenths < 0) {
+        Uart0_WriteChar('-');
+        tenths = -tenths;
+    }
+    Uart0_WriteInt(tenths / 10);
+    Uart0_WriteChar('.');
+    Uart0_WriteInt(tenths % 10);
+}
+
 int main() {
-    // 1. Switch system clock from 16 MHz internal PIOSC to crystal-locked 80 MHz PLL
+    // 1. Switch system clock to crystal-locked 80 MHz PLL
     SystemClock_Init80MHz();
 
-    // 2. Enable Run-Mode Clock Gating for GPIO Port F (bit 5) and wait until ready
+    // 2. Enable GPIO Port F for onboard RGB LEDs (PF1=Red, PF2=Blue, PF3=Green)
     SYSCTL_RCGCGPIO |= (1U << 5);
-    while ((SYSCTL_PRGPIO & (1U << 5)) == 0U) {
-        // Spin until GPIO Port F peripheral clock stabilizes
-    }
-
-    // 3. Configure PF1 (Red), PF2 (Blue), and PF3 (Green) as digital outputs
+    while ((SYSCTL_PRGPIO & (1U << 5)) == 0U) {}
     GPIO_PORTF_DIR |= 0x0EU;
     GPIO_PORTF_DEN |= 0x0EU;
 
-    // 4. Initialize UART0 on PA0/PA1 at 115,200 baud (8-N-1)
+    // 3. Initialize 115,200-baud UART0 and print telemetry header
     Uart0_Init115200();
-
-    // 5. Transmit startup banner to Tera Term over the ICDI Virtual COM Port
     Uart0_WriteLine("");
-    Uart0_WriteLine("==================================================");
-    Uart0_WriteLine(" TM4C123G Telemetry Deck @ 80 MHz | UART0 115200");
-    Uart0_WriteLine(" Press 'b' in terminal to toggle Blue LED (PF2)");
-    Uart0_WriteLine("==================================================");
+    Uart0_WriteLine("==========================================================");
+    Uart0_WriteLine(" TM4C123G Telemetry Deck v0.3 | Timer0A + ADC0 Core Temp");
+    Uart0_WriteLine(" Sampling @ 1 Hz (16x Avg) | Press 'b' to toggle Blue LED");
+    Uart0_WriteLine("==========================================================");
 
-    uint32_t tickCount = 0U; // Increments every 500 ms half-period
+    // 4. Start hardware-triggered Timer0A + ADC0 sampling at 1 Hz (1 sample per second)
+    AdcTemp_InitTimerTriggered(1U);
 
-    // 6. Main superloop: stream telemetry every 500 ms while polling RX without blocking
+    uint32_t sampleNum = 0U;
+    float peakTempC = -100.0f;
+
+    // 5. Event-driven superloop: reacts immediately whenever Timer0A triggers an ADC sample
     while (true) {
-        // Toggle Green LED (PF3) every 500 ms for a 1 Hz full-cycle heartbeat
-        GPIO_PORTF_DATA ^= (1U << 3);
-        bool greenLedOn = ((GPIO_PORTF_DATA & (1U << 3)) != 0U);
+        uint16_t rawAdc = 0U;
+        if (AdcTemp_TryReadRaw(rawAdc)) {
+            ++sampleNum;
+            float tempC = AdcTemp_RawToCelsius(rawAdc);
+            float tempF = (tempC * 1.8f) + 32.0f;
 
-        // Format and transmit a structured heartbeat telemetry line
-        Uart0_WriteString("[TICK ");
-        Uart0_WriteInt(static_cast<int32_t>(tickCount));
-        Uart0_WriteString("] Uptime: ");
-        Uart0_WriteInt(static_cast<int32_t>(tickCount / 2U));
-        Uart0_WriteString("s | Green LED: ");
-        Uart0_WriteLine(greenLedOn ? "ON" : "OFF");
+            if (tempC > peakTempC)
+                peakTempC = tempC;
 
-        // Wait 500 ms in 10 ms slices so incoming Tera Term keystrokes feel instant
-        for (uint8_t slice = 0U; slice < 50U; ++slice) {
-            char rxChar = '\0';
-            if (Uart0_TryReadChar(rxChar)) {
-                Uart0_WriteString("  -> RX Echo: '");
-                Uart0_WriteChar(rxChar);
-                Uart0_WriteLine("'");
+            // Toggle Green LED (PF3) on each hardware-triggered ADC sample
+            GPIO_PORTF_DATA ^= (1U << 3);
 
-                // Toggle Blue LED (PF2) if user presses 'b' or 'B'
-                if (rxChar == 'b' || rxChar == 'B') {
-                    GPIO_PORTF_DATA ^= (1U << 2);
-                }
-            }
-            DelayMilliseconds(10U);
+            // Stream formatted telemetry frame over UART0
+            Uart0_WriteString("[SAMPLE ");
+            Uart0_WriteInt(static_cast<int32_t>(sampleNum));
+            Uart0_WriteString("] ADC0: 0x");
+            Uart0_WriteHex16(rawAdc);
+            Uart0_WriteString(" | Core Temp: ");
+            Uart0_WriteTempTenths(tempC);
+            Uart0_WriteString(" C (");
+            Uart0_WriteTempTenths(tempF);
+            Uart0_WriteString(" F) | Peak: ");
+            Uart0_WriteTempTenths(peakTempC);
+            Uart0_WriteLine(" C");
         }
 
-        ++tickCount;
+        // Non-blocking check for incoming Tera Term keystrokes ('b' toggles Blue LED)
+        char rxChar = '\0';
+        if (Uart0_TryReadChar(rxChar)) {
+            if (rxChar == 'b' || rxChar == 'B') {
+                GPIO_PORTF_DATA ^= (1U << 2);
+                Uart0_WriteLine("  -> Toggled Blue LED (PF2)");
+            }
+        }
     }
 }

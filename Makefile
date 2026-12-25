@@ -53,8 +53,8 @@ $(BUILD_DIR)/%.o: $(SRC_DIR)/%.cpp
 size: $(BUILD_DIR)/$(PROJECT).elf
 	$(SIZE) --format=berkeley $<
 
-flash: $(BUILD_DIR)/$(PROJECT).bin
-	openocd -f board/ti_ek-tm4c123gxl.cfg -c "reset_config none" -c "program build/telemetry_deck.elf verify reset exit"
+flash: $(BUILD_DIR)/$(PROJECT).elf
+	openocd -f board/ti_ek-tm4c123gxl.cfg -c "reset_config none; init; halt; flash write_image erase build/telemetry_deck.elf; verify_image build/telemetry_deck.elf; resume; exit"
 
 clean:
 	@rm -rf $(BUILD_DIR)
