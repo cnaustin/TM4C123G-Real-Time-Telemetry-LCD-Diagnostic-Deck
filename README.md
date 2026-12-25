@@ -1,9 +1,9 @@
 ﻿# TM4C123G Real-Time Telemetry & LCD Diagnostic Deck
 
-![Platform](https://img.shields.io/badge/Platform-TI%20TM4C123GXL-red)
-![Core](https://img.shields.io/badge/Core-ARM%20Cortex--M4F%20%40%2080MHz-blue)
-![Language](https://img.shields.io/badge/Language-Bare--Metal%20C%2FC%2B%2B-00599C)
-![License](https://img.shields.io/badge/License-MIT-green)
+[![Platform](https://img.shields.io/badge/Platform-TI%20TM4C123GXL-red)](#hardware-pinout--wiring)
+[![Core](https://img.shields.io/badge/Core-ARM%20Cortex--M4F%20%40%2080MHz-blue)](#architecture-overview)
+[![Language](https://img.shields.io/badge/Language-Bare--Metal%20C%2FC%2B%2B-00599C)](#key-features)
+[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
 A deterministic, bare-metal embedded telemetry hub built on the **Texas Instruments Tiva C Series TM4C123GXL LaunchPad**. It samples high-speed analog and internal thermal sensors via hardware-triggered ADC pipelines, renders live bar graphs and readouts on a **1602A 16x2 LCD**, and streams structured telemetry frames to a Windows desktop dashboard over USB UART.
 
@@ -24,7 +24,7 @@ flowchart TD
         TIMER["<b>Timer0A Periodic Trigger</b><br/>100 Hz Deterministic Tick"]
         ADC["<b>12-Bit ADC0</b><br/>16x Hardware Oversampling"]
         RING["<b>Lock-Free Ring Buffer</b><br/>SRAM Telemetry Queue"]
-        CLI["<b>On-Board Button & RGB UI</b><br/>PF4/PF0 Mode Switch, PF1-PF3 LEDs"]
+        CLI["<b>On-Board Button & RGB UI</b><br/>PF4/PF0 Mode Switch, PF1-3 LEDs"]
         LCD_DRV["<b>4-Bit Parallel LCD Driver</b><br/>SysTick Microsecond Delays"]
         UART["<b>UART0 TX/RX Engine</b><br/>115,200 Baud / ICDI Bridge"]
 
