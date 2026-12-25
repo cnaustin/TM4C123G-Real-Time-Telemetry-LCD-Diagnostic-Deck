@@ -1,0 +1,33 @@
+# Build outputs and compiler intermediates
+build/
+*.o
+*.d
+*.elf
+*.bin
+*.hex
+*.map
+*.lst
+*.su
+
+# IDE and editor metadata
+.vscode/
+.settings/
+.cproject
+.project
+Debug/
+Release/
+*.launch
+
+# KiCad temporary and backup files
+*-backups/
+*.lck
+*.bak
+*.bck
+*.kicad_pcb-bak
+*.kicad_sch-bak
+fp-info-cache
+
+# Windows and macOS system files
+Thumbs.db
+Desktop.ini
+.DS_Store
